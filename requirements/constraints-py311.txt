@@ -114,7 +114,7 @@ ptyprocess==0.7.0
 pure_eval==0.2.4
 pyzmq==27.2.0
 referencing==0.37.0
-river==0.26.1
+river==0.27.0
 rpds-py==2026.9.1
 stack-data==0.6.3
 starlette==1.10.0
