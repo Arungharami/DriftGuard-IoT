@@ -28,7 +28,7 @@ mdurl==0.1.2
 msgpack==1.2.4
 mypy==2.4.0
 mypy_extensions==1.2.0
-narwhals==2.26.0
+narwhals==2.30.0
 numpy==2.4.6
 packageurl-python==0.17.6
 packaging==26.3
