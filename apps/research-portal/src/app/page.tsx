@@ -26,6 +26,7 @@ export default function HomePage() {
           across IoT and IIoT environments using verified benchmark data.
         </p>
         <div className="flex flex-wrap gap-3">
+          <a href="/feedback-lab.html" className="rounded border border-line px-4 py-2 font-medium">Explore delayed feedback</a>
           <Link href="/presentation-1" className="rounded border border-line px-4 py-2 font-medium">Presentation 1</Link>
           <Link href="/project-history" className="rounded border border-line px-4 py-2 font-medium">Our project journey</Link>
           <Link href="/team" className="rounded border border-line px-4 py-2 font-medium">Meet Grad1</Link>

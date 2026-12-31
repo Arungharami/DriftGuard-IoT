@@ -1,5 +1,9 @@
 # DriftGuard-IoT
 
+## Publication study • development branch
+
+Can an error-triggered update rule preserve minority detection with fewer refits when feedback arrives late? See the [audit](docs/publication/repository-audit.md), [comparison design](docs/publication/research-gap-analysis.md) and [run instructions](docs/publication/publication-roadmap.md). No real-data findings or publication DOI are available. The [course team](#team) records project history.
+
 ## Start here
 
 Read the [contribution workflow](CONTRIBUTING.md), [scientific protocol](docs/scientific-protocol.md), and dataset guidance under `data/`. Development and synthetic runs are non-reportable; a real-data research campaign remains separate.
@@ -8,7 +12,7 @@ Read the [contribution workflow](CONTRIBUTING.md), [scientific protocol](docs/sc
 
 **Trustworthy, drift-aware and resource-efficient intrusion detection across IoT and IIoT environments.**
 
-> **Status: M2 (leakage-safe baselines).** Only bounded development runs exist. The repository
+> **Status: M5 evaluation tools and synthetic checks.** Only bounded development runs exist. The repository
 > contains **no research results**. Every run manifest states whether it is reportable,
 > and synthetic and development runs are always NON-REPORTABLE.
 
@@ -122,7 +126,7 @@ owner. Until a license is added, all rights are reserved by the authors.
 
 ### M5 readiness
 
-The [M0–M4 audit](docs/m5-audit.md) found M3/M4 and local real datasets absent.
+The historical [M0–M4 audit](docs/m5-audit.md) found M3/M4 and local real datasets absent.
 M5 provides tested offline evaluation primitives and interactive readiness evidence on
 `/experiments`; **the real-data research campaign remains blocked**. See the
 [protocol and reproduction commands](docs/m5-protocol.md). No M5 research metrics,
