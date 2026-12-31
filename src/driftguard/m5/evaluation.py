@@ -150,7 +150,9 @@ def delayed_prequential(
         raise ValueError("invalid policy configuration")
     if not 0 < detector_delta < 1 or (max_retrain_rows is not None and max_retrain_rows < 2):
         raise ValueError("invalid detector delta or training window")
-    if max_updates is not None and (type(max_updates) is not int or max_updates < 0):
+    if max_updates is not None and (
+        isinstance(max_updates, bool) or not isinstance(max_updates, int) or max_updates < 0
+    ):
         raise ValueError("max_updates must be a nonnegative integer or None")
     fit_indices: list[list[int]] = []
     denied: list[float] = []

@@ -1,6 +1,6 @@
 # Candidate screening • December 31, 2026
 
-Web and arXiv full-text discovery queries appear below. Deduplicate by arXiv ID. Retain IDS, streaming evaluation, drift monitoring, edge cost and delayed feedback work. Exclude unrelated application-only papers. Years in the CSV identify preprint deposits. Resolve journal duplicates and verify primary texts before citation. The anchor record comes from the repository's reference audit. This is a first pass. IEEE Xplore, ACM DL, SpringerLink, Google Scholar and ScienceDirect still require systematic screening and citation chaining.
+Web and arXiv full-text discovery queries appear below. Deduplicate by arXiv ID. Retain IDS, streaming evaluation, drift monitoring, edge cost and delayed feedback work. Exclude unrelated application-only papers. Years in the screening table identify preprint deposits. Resolve journal duplicates and verify primary texts before citation. The anchor record comes from the repository's reference audit. This is a first pass. IEEE Xplore, ACM DL, SpringerLink, Google Scholar and ScienceDirect still require systematic screening and citation chaining.
 
 - IoT intrusion detection concept drift delayed labels retraining budgets 2025 2026
 - site:arxiv.org verification latency delayed labels stream evaluation concept drift

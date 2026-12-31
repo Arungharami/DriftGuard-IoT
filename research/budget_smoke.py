@@ -24,14 +24,27 @@ def exercise():
             release = clock + (delay if delay is not None else 600)
             predictions = {}
             for policy, cap in [
-                ("frozen", None), ("periodic", 2), ("error_triggered", 2),
-                ("error_triggered", 0), ("error_triggered", None),
+                ("frozen", None),
+                ("periodic", 2),
+                ("error_triggered", 2),
+                ("error_triggered", 0),
+                ("error_triggered", None),
             ]:
                 run = delayed_prequential(
-                    tree, x[:40], y[:40], x[40:], y[40:],
-                    initial_time=np.arange(-40, 0), event_time=clock, label_time=release,
-                    policy=policy, period=20, error_window=20, error_threshold=0.3,
-                    max_retrain_rows=40, max_updates=cap,
+                    tree,
+                    x[:40],
+                    y[:40],
+                    x[40:],
+                    y[40:],
+                    initial_time=np.arange(-40, 0),
+                    event_time=clock,
+                    label_time=release,
+                    policy=policy,
+                    period=20,
+                    error_window=20,
+                    error_threshold=0.3,
+                    max_retrain_rows=40,
+                    max_updates=cap,
                 )
                 updates = run["updates"]
                 indices = run["fit_stream_indices"]
@@ -44,22 +57,40 @@ def exercise():
                 predictions[policy, cap] = pred
                 if cap == 0 or delay is None:
                     np.testing.assert_array_equal(pred, predictions["frozen", None])
-                rows.append(dict(seed=seed, delay_seconds=delay, policy=policy, cap=cap,
-                                 refits=len(updates), fit_rows=sum(map(len, indices)),
-                                 distinct_refit_labels=len(set().union(*indices)),
-                                 refit_seconds=sum(run["refit_seconds"])))
+                rows.append(
+                    {
+                        "seed": seed,
+                        "delay_seconds": delay,
+                        "policy": policy,
+                        "cap": cap,
+                        "refits": len(updates),
+                        "fit_rows": sum(map(len, indices)),
+                        "distinct_refit_labels": len(set().union(*indices)),
+                        "refit_seconds": sum(run["refit_seconds"]),
+                    }
+                )
             if seed == 41 and delay == 60:
                 interval = paired_block_interval(
-                    y[40:], predictions["periodic", 2], predictions["error_triggered", 2],
-                    classes=[0, 1], block_size=10, repeats=1000, seed=seed,
+                    y[40:],
+                    predictions["periodic", 2],
+                    predictions["error_triggered", 2],
+                    classes=[0, 1],
+                    block_size=10,
+                    repeats=1000,
+                    seed=seed,
                 )
     model = tree.fit(x[:40], y[:40])
     paths = [Path(__file__), Path("src/driftguard/m5/evaluation.py")]
-    return dict(reportable=False, kind="synthetic mechanics only", rows=rows,
-                versions=[platform.python_version(), np.__version__, sklearn.__version__],
-                platform=platform.platform(), bootstrap_check=interval,
-                host_only=benchmark_predict(model.predict, x[:1]),
-                sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths})
+    return {
+        "reportable": False,
+        "kind": "synthetic mechanics only",
+        "rows": rows,
+        "versions": [platform.python_version(), np.__version__, sklearn.__version__],
+        "platform": platform.platform(),
+        "bootstrap_check": interval,
+        "host_only": benchmark_predict(model.predict, x[:1]),
+        "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
+    }
 
 
 if __name__ == "__main__":
