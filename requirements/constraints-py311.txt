@@ -56,7 +56,7 @@ scikit-learn==1.9.1
 scipy==1.17.1
 shellingham==1.5.4
 six==1.17.0
-sklearn-compat==0.1.6
+sklearn-compat==0.1.7
 sortedcontainers==2.4.0
 threadpoolctl==3.7.0
 tomli==2.5.0
