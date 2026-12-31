@@ -123,6 +123,7 @@ def delayed_prequential(
     error_threshold: float = 0.3,
     detector_delta: float = 0.002,
     max_retrain_rows: int | None = None,
+    max_updates: int | None = None,
 ) -> dict[str, Any]:
     """Predict each timestamp group before revealing even zero-delay labels.
 
@@ -149,6 +150,12 @@ def delayed_prequential(
         raise ValueError("invalid policy configuration")
     if not 0 < detector_delta < 1 or (max_retrain_rows is not None and max_retrain_rows < 2):
         raise ValueError("invalid detector delta or training window")
+    if max_updates is not None and (
+        isinstance(max_updates, bool) or not isinstance(max_updates, int) or max_updates < 0
+    ):
+        raise ValueError("max_updates must be a nonnegative integer or None")
+    fit_indices: list[list[int]] = []
+    denied: list[float] = []
     detector: Any = None
     if policy == "adwin":
         from river.drift import ADWIN
@@ -181,6 +188,9 @@ def delayed_prequential(
                     if detector.drift_detected:
                         alarms.append({"at": float(now), "label_index": int(index)})
                         trigger = True
+        if trigger and max_updates is not None and len(updates) >= max_updates:
+            denied.append(float(now))
+            trigger = False
         if trigger:
             fit_started = time.perf_counter()
             fit_x = np.concatenate([initial_x, stream_x[available]])
@@ -192,6 +202,8 @@ def delayed_prequential(
                 fit_y,
             )
             fit_costs.append(time.perf_counter() - fit_started)
+            # The training window is a suffix in event order, after label filtering.
+            fit_indices.append(available[-len(fit_y) :].tolist())
             used = len(available)
             updates.append({"at": float(now), "released_indices": available.tolist()})
         predictions[current] = model.predict(stream_x[current])
@@ -201,6 +213,8 @@ def delayed_prequential(
         "policy": policy,
         "alarms": alarms,
         "refit_seconds": fit_costs,
+        "fit_stream_indices": fit_indices,
+        "budget_blocked_times": denied,
         "unreleased_at_end": int(np.sum(label_time >= event_time[-1])),
     }
 

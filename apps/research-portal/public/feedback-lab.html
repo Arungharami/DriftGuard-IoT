@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delayed feedback | DriftGuard-IoT</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:4vw;color:#132d47;background:#f4f7fb;font:17px/1.55 system-ui}a{color:#075582}header{display:flex;justify-content:space-between;flex-wrap:wrap}strong{color:#982641}h1{font-size:clamp(32px,5vw,58px);line-height:1.06;letter-spacing:-.04em;margin-bottom:12px}
+section,article{background:white;border:1px solid #cedbe7;border-radius:14px;padding:22px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:24px;margin:24px 0}input{width:100%;accent-color:#045e71}output{float:right;font-weight:bold}#strip{display:grid;grid-template-columns:repeat(20,1fr);gap:3px}i{height:40px;background:#dce5ef;border-radius:3px}i[data-kind="update"]{background:#046678}i[data-kind="blocked"]{background:repeating-linear-gradient(45deg,#a32947 0 4px,#fff 4px 6px)}small{display:block}button{padding:10px 18px;background:#132d47;color:white;border:0;border-radius:6px;font:inherit}p{max-width:76ch}
+</style>
+<header><a href="/">← DriftGuard-IoT</a><strong>Simulation only · No benchmark results</strong></header>
+<h1>When can a model learn?</h1>
+<p>Follow ten minutes of fictional sensor messages through an MQTT gateway. A prediction is immediate. Its label can arrive minutes later. How many updates can the gateway afford?</p>
+<form><section id="settings"></section><button type="reset">Reset simulation</button></form>
+<h2>Gateway decisions</h2>
+<article><div id="strip" aria-hidden="true"></div><small>0 to 600 seconds · One cell per 30 seconds</small>
+<p>Teal means update. Stripes mean the budget is exhausted. Gray means no update request.</p>
+<div aria-live="polite" id="summary"></div></article>
+<h2>How the illustration works</h2>
+<p>One message arrives every 1/rate seconds starting at zero. Each decision sees only labels that arrived strictly earlier. The fictional classifier misses every twentieth message until minute four, then every fourth message. At each checkpoint, the gateway checks the last window of fresh labels. An error rate above the threshold requests an update. Successful updates clear the fresh count.</p>
+<p>The error sequence stays fixed. This illustrates timing and cost without fitting a classifier or estimating accuracy. A signal alone cannot establish a change in the relationship between traffic and labels.</p>
+<a href="/reproducibility">Reproduction guide</a>
+<script>
+const form=document.querySelector('form');
+const fields=[['Messages/s',1,10,2],['Label delay (s)',0,600,60],['Threshold (%)',0,50,15],['Window (labels)',10,200,60],['Update budget',0,10,3]];
+document.querySelector('#settings').innerHTML=fields.map(([name,min,max,value],i)=>`<div><label for="f${i}">${name}</label><output for="f${i}"></output><input id="f${i}" type="range" min="${min}" max="${max}" value="${value}"></div>`).join('');
+function draw(){
+ const [rate,delay,threshold,windowSize,budget]=Array.from(form.querySelectorAll('input'),el=>{el.previousElementSibling.value=el.value;return +el.value});
+ let used=0,seen=0,blocked=0,available=0,marks=[],times=[];
+ for(let t=30;t<=600;t+=30){
+  available=Math.max(0,(t-delay)*rate);
+  let kind='idle',errors=0;
+  if(available-seen>=windowSize){
+   for(let n=available-windowSize;n<available;n++)if((n+1)%(n<240*rate?20:4)===0)errors++;
+   if(errors*100>threshold*windowSize){
+    if(used<budget){used++;seen=available;kind='update';times.push(t)}
+    else{blocked++;kind='blocked'}
+   }
+  }
+  marks.push(`<i data-kind="${kind}" title="${t}s · ${kind}"></i>`);
+ }
+ document.querySelector('#strip').innerHTML=marks.join('');
+ document.querySelector('#summary').textContent=`${available} of ${600*rate} labels available · ${used} updates · ${blocked} blocked checkpoints. Update times (s) — ${times.join(', ')||'none'}.`;
+}
+form.oninput=draw;form.onreset=()=>setTimeout(draw);draw();
+</script></html>
