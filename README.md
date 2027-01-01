@@ -116,7 +116,7 @@ environment variables. See [SECURITY.md](SECURITY.md).
 
 ## Team
 
-Arun Kumar Gharami, Shefatha Rabbany and Ankith Gajam (Florida Atlantic University).
+Arun Kumar Gharami (Florida Atlantic University), Mohammad Nasir Uddin (westcliff university) and Ankith Gajam (Florida Atlantic University).
 
 ## License
 
